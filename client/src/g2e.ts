@@ -37,6 +37,7 @@ let lance = false
 let horsLigne = false
 let carteAttendue: string | null = null
 let bots = 0
+let pseudo = ''
 
 /** Qui pilote la page : la plateforme (cadre), ou le dashboard qui a ouvert l'éditeur dans un onglet. */
 const pilote = (): Window | null => (g2eEditeur() && window.opener != null ? (window.opener as Window) : window.parent !== window ? window.parent : null)
@@ -122,6 +123,10 @@ if (typeof G2E !== 'undefined') {
     if (m.source === SOURCE_PLATEFORME) {
       if (m.type === 'demarrer') surDemarrer(m as Demarrer)
       else if (m.type === 'son') regler(Boolean(m.actif))
+      else if (m.type === 'barre') {
+        pseudo = String(m.moi?.pseudo ?? '')
+        nommerJoueur()
+      }
       else if (m.type === 'arreter') arreter()
       else if (m.type === 'reinitialiser') reinitialiser()
     } else if (m.source === 'g2e-editeur' && g2eEditeur()) {
@@ -150,6 +155,19 @@ export function g2ePoserMenus() {
   }
 }
 
+/** À l'entraînement, le joueur porte le pseudo de son compte (en défi, c'est le serveur du match qui donne les noms). */
+function nommerJoueur() {
+  const nom = pseudo.replace(/["^\r\n]/g, '').slice(0, 15)
+  if (!pret || !horsLigne || nom.length === 0) return
+  try {
+    // Par un fichier, comme les menus : execute ne lit pas les accents.
+    fs().writeFile('/g2e/nom.cfg', `name "${nom}"`)
+    executer('exec g2e/nom.cfg')
+  } catch (e) {
+    console.error('Game2Earn : pseudo non posé', e)
+  }
+}
+
 /** Le moteur est prêt (paquets chargés, menus posés). */
 export function g2eSurPret() {
   if (!g2eActif()) return
@@ -167,6 +185,7 @@ export function g2eSurPret() {
 /** Une carte vient d'être chargée par le moteur. */
 export function g2eSurCarte(nom: string) {
   if (!g2eActif() || !horsLigne || nom !== carteAttendue) return
+  nommerJoueur()
   // Entraînement : les bots arrivent sur la carte (les points de passage sont créés depuis la carte).
   const r = hasard((depart?.graine ?? 1) ^ 0x5eed)
   for (let i = 0; i < bots; i++) {
