@@ -209,7 +209,10 @@ function entrainement(graine: number) {
   const r = hasard(graine)
   carteAttendue = liste[Math.floor(r() * liste.length)] ?? 'g2e_essai'
   bots = 3
-  message('Entraînement : trois bots débutants arrivent.')
+  const anglais = depart?.langue === 'en'
+  const bande = anglais ? ['Herno clone', "Herno's friend", "Herno's buddy"] : ['Herno clone', 'Ami de Herno', 'Pote de Herno']
+  bande.forEach((nom, i) => executer(`g2ebande${i} "${nom}"`))
+  message(anglais ? "Practice: Herno's clone and his crew are coming." : 'Entraînement : le clone de Herno et sa bande arrivent.')
   executer(`mode 0; map ${carteAttendue}`)
 }
 

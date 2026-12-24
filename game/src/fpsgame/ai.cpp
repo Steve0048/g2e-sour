@@ -137,8 +137,22 @@ namespace ai
         if(d->ai) DELETEP(d->ai);
     }
 
+    // Game2Earn : à l'entraînement, les adversaires sont le clone de Herno (la mascotte) et sa bande. La page donne leurs
+    // noms dans la langue du joueur (client/src/g2e.ts) ; sans eux, le nom d'origine reste.
+    SVAR(g2ebande0, "");
+    SVAR(g2ebande1, "");
+    SVAR(g2ebande2, "");
+
+    static const char *nomdebande(int bn, const char *name)
+    {
+        const char *noms[3] = { g2ebande0, g2ebande1, g2ebande2 };
+        const char *nom = bn >= 0 ? noms[bn%3] : "";
+        return nom[0] ? nom : name;
+    }
+
     void init(fpsent *d, int at, int ocn, int sk, int bn, int pm, const char *name, const char *team)
     {
+        name = nomdebande(bn, name);
         loadwaypoints();
 
         fpsent *o = newclient(ocn);
